@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maximas Guide - LoL AI Build Portal (Wireframe)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wireframe: {
+                            bg: '#f8fafc',
+                            card: '#ffffff',
+                            border: '#cbd5e1',
+                            text: '#0f172a',
+                            muted: '#64748b',
+                            accent: '#2563eb',
+                            orange: '#ea580c',
+                            darkbg: '#0f172a',
+                            darkcard: '#1e293b',
+                            darkborder: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome pre ikony -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Wireframe špeciálny štýl (Axure feel) */
+        .wireframe-border {
+            border: 2px dashed #94a3b8;
+        }
+        .wireframe-box {
+            border: 2px solid #334155;
+            box-shadow: 4px 4px 0px #334155;
+        }
+        .wireframe-btn {
+            border: 2px solid #0f172a;
+            box-shadow: 3px 3px 0px #0f172a;
+            transition: all 0.1s ease;
+        }
+        .wireframe-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col text-slate-900">
+
+    <!-- Notifikačný box (náhrada alertu) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-lg shadow-xl border-2 border-slate-700 flex items-center space-x-3 transition-all duration-300">
+        <i class="fa-solid fa-circle-info text-blue-400 text-xl"></i>
+        <span id="toast-message" class="font-medium text-sm">Notifikácia</span>
+    </div>
+
+    <!-- Hlavný kontajner layoutu (Sidebar + Obsah) -->
+    <div class="flex flex-1 min-h-screen overflow-hidden">
+
+        <!-- 1. POSTRANNÝ PANEL (SIDEBAR) - Podľa IMG_3291 -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col border-r-2 border-slate-800 shrink-0 select-none">
+            <!-- Logo area -->
+            <div class="p-5 border-b border-slate-800 flex items-center space-x-3">
+                <div class="w-10 h-10 border-2 border-dashed border-blue-400 flex items-center justify-center font-bold text-xl bg-slate-800 text-blue-400 wireframe-box">
+                    MG
+                </div>
+                <div>
+                    <h1 class="font-bold tracking-wider text-base">Maximas guide</h1>
+                    <span class="text-xs text-slate-400">LoL AI Portal v1.0</span>
+                </div>
+            </div>
+
+            <!-- Navigačné odkazy -->
+            <nav class="flex-1 py-6 space-y-2 px-3">
+                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Hlavné menu</p>
+                
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-blue-600 text-white shadow">
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>Dashboard / Úvod</span>
+                </button>
+
+                <button onclick="switchTab('builds')" id="nav-builds" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                    <span>Buildy & Tier List</span>
+                </button>
+
+                <button onclick="switchTab('creator')" id="nav-creator" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-wand-magic-sparkles w-5 text-center text-orange-400"></i>
+                    <span>Tvorba buildov (AI)</span>
+                </button>
+
+                <button onclick="switchTab('champions')" id="nav-champions" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                    <span>Bosses / Postavy</span>
+                </button>
+
+                <button onclick="switchTab('weapons')" id="nav-weapons" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-shield w-5 text-center"></i>
+                    <span>Weapons / Predmety</span>
+                </button>
+
+                <button onclick="switchTab('comparison')" id="nav-comparison" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-scale-balanced w-5 text-center"></i>
+                    <span>Porovnanie buildov</span>
+                </button>
+
+                <button onclick="switchTab('database')" id="nav-database" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-database w-5 text-center"></i>
+                    <span>Databáza & Mechaniky</span>
+                </button>
+            </nav>
+
+            <!-- Profil & Spodná časť sidebar -->
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-user-gear w-5 text-center"></i>
+                    <span>Profil & História</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- PRAVÁ ČASŤ (Hlavička + Hlavný obsah) -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden">
+
+            <!-- 2. HORNÝ PANEL - Podľa IMG_3291 -->
+            <header class="bg-white border-b-2 border-slate-200 px-6 py-3 flex items-center justify-between shrink-0 shadow-sm">
+                <!-- Vyhľadávací bar -->
+                <div class="flex items-center space-x-3 flex-1 max-w-xl">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="global-search" placeholder="Hľadať šampióna, predmet, build alebo schopnosť..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border-2 border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-600 transition-colors" oninput="handleSearch(this.value)">
+                    </div>
+                </div>
+
+                <!-- Užívateľské ikony, prihlásenie a donate -->
+                <div class="flex items-center space-x-4">
+                    <button onclick="showToast('Otváram systémové nastavenia a preferencie...')" class="p-2 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors" title="Nastavenia">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button onclick="showToast('Upozornenia: Žiadne nové správy')" class="p-2 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors relative" title="Notifikácie">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full"></span>
+                    </button>
+
+                    <button onclick="openAuthModal()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 rounded-lg wireframe-btn transition-all">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i> Log in
+                    </button>
+
+                    <button onclick="openDonateModal()" class="px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 border-2 border-orange-700 rounded-lg wireframe-btn transition-all">
+                        <i class="fa-solid fa-mug-hot mr-1"></i> Donate
+                    </button>
+                </div>
+            </header>
+
+            <!-- 3. HLAVNÝ OBSAH (DYNAMICKÉ ZÁLOŽKY) -->
+            <main class="flex-1 overflow-y-auto p-6 bg-slate-100">
+
+                <!-- ZÁLOŽKA 1: DASHBOARD / ÚVOD -->
+                <div id="tab-dashboard" class="space-y-6 tab-content">
+                    <!-- Vitajte banner -->
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm wireframe-box">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded border border-blue-300">Patch 14.12 • AI Optima</span>
+                                <h2 class="text-2xl font-bold text-slate-900 mt-2">Vitajte v Maximas Guide Portáli</h2>
+                                <p class="text-slate-600 text-sm mt-1">Inteligentný sprievodca a AI optimalizátor pre League of Legends buildy, inšpirovaný U.GG a špičkovými databázami.</p>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button onclick="switchTab('creator')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg border-2 border-blue-800 wireframe-btn">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Spustiť AI Tvorcu
+                                </button>
+                                <button onclick="switchTab('builds')" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 font-medium text-sm rounded-lg border-2 border-slate-300 wireframe-btn">
+                                    Prezrieť Tier List
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Najnovšie poznámky k patchu (Latest Patch Notes - podľa nákresu) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-3">
+                                <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-clipboard-list text-blue-600 mr-2"></i> Latest Patch Notes & AI Highlights</h3>
+                                <span class="text-xs text-slate-500 font-mono">Aktualizované dnes</span>
+                            </div>
+                            <div class="space-y-4 text-sm">
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                                    <div class="font-semibold text-blue-700">Buff: Ahri (Mid Lane AI Optimalizácia)</div>
+                                    <p class="text-slate-600 mt-1">AI prepočítala nové hodnoty pre Luden's Companion. Zvýšený burst damage o 4.2% pri kombinácii s Shadowflame.</p>
+                                </div>
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                                    <div class="font-semibold text-orange-600">Nerf: K'Sante (Top Lane)</div>
+                                    <p class="text-slate-600 mt-1">Odporúča sa zmena štartovných predmetov z Doran's Shield na Health Potion setup kvôli zníženiu bázického regeneru.</p>
+                                </div>
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                                    <div class="font-semibold text-green-600">Nové odporúčanie pre začiatočníkov</div>
+                                    <p class="text-slate-600 mt-1">Interaktívny dotazník bol rozšírený o 5 nových otázok pre lepšie priradenie herného štýlu tank/assassin.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rýchle widgety / Profil box -->
+                        <div class="space-y-6">
+                            <div class="bg-white border-2 border-slate-300 p-5 rounded-xl shadow-sm">
+                                <h3 class="font-bold text-base text-slate-800 mb-3"><i class="fa-solid fa-user-shield text-blue-600 mr-2"></i> Užívateľský Profil</h3>
+                                <div class="flex items-center space-x-3 mb-4 p-2 bg-slate-50 rounded-lg border border-slate-200">
+                                    <div class="w-10 h-10 bg-slate-800 text-white font-bold rounded-full flex items-center justify-center">MX</div>
+                                    <div>
+                                        <div class="font-semibold text-sm">Guest_Summoner</div>
+                                        <div class="text-xs text-slate-500">Unverified • Plat IV</div>
+                                    </div>
+                                </div>
+                                <ul class="text-xs space-y-2 text-slate-600">
+                                    <li class="flex justify-between items-center py-1 border-b border-slate-100">
+                                        <span>Uložené buildy:</span>
+                                        <span class="font-semibold text-slate-800">4</span>
+                                    </li>
+                                    <li class="flex justify-between items-center py-1 border-b border-slate-100">
+                                        <span>Nastavené preferencie:</span>
+                                        <span class="font-semibold text-green-600">Aktívne</span>
+                                    </li>
+                                    <li class="flex justify-between items-center py-1">
+                                        <span>História aktivít:</span>
+                                        <span class="font-semibold text-slate-800">12 záznamov</span>
+                                    </li>
+                                </ul>
+                                <button onclick="switchTab('profile')" class="w-full mt-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors">
+                                    Otvoriť kompletný profil
+                                </button>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-blue-900 to-slate-900 text-white p-5 rounded-xl shadow-sm border-2 border-blue-700">
+                                <h3 class="font-bold text-base mb-2"><i class="fa-solid fa-bolt text-yellow-400 mr-2"></i> AI Asistent pre nováčikov</h3>
+                                <p class="text-xs text-slate-300 mb-4">Nevieš, čo hrať? Spusti rýchly interaktívny dotazník a získaj ideálneho šampióna na mieru.</p>
+                                <button onclick="openAssistantModal()" class="w-full py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-lg transition-colors shadow">
+                                    Spustiť asistenta
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 2: BUILDS & TIER LIST -->
+                <div id="tab-builds" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-900">Tier List & Overené Pro-Buildy</h2>
+                                <p class="text-slate-600 text-sm">Aktuálny prehľad najsilnejších buildov v hre zoradených od S+ po B kategóriu.</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <select class="bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none">
+                                    <option>Patch 14.12</option>
+                                    <option>Patch 14.11</option>
+                                </select>
+                                <select class="bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none">
+                                    <option>Všetky role</option>
+                                    <option>Top Lane</option>
+                                    <option>Jungle</option>
+                                    <option>Mid Lane</option>
+                                    <option>ADC / Bot</option>
+                                    <option>Support</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tier S+ -->
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-1 bg-red-600 text-white font-black text-sm rounded shadow">S+ TIER</span>
+                                <span class="text-xs text-slate-500">Meta dominantné buildy s winrate > 53%</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl flex items-center justify-between hover:border-blue-500 transition-all cursor-pointer" onclick="openBuildDetail('Ahri - AI Burst Mage')">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-blue-100 border-2 border-blue-400 rounded-lg flex items-center justify-center font-bold text-blue-700 text-lg">Ah</div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900">Ahri (Mid Lane)</h4>
+                                            <p class="text-xs text-slate-500">Luden's Companion → Shadowflame → Rabadon</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm font-bold text-green-600">54.2% WR</div>
+                                        <div class="text-xs text-slate-400">AI Score: 9.8/10</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl flex items-center justify-between hover:border-blue-500 transition-all cursor-pointer" onclick="openBuildDetail('Jinx - Hypercarry ADC')">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-purple-100 border-2 border-purple-400 rounded-lg flex items-center justify-center font-bold text-purple-700 text-lg">Jx</div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900">Jinx (Bot Lane)</h4>
+                                            <p class="text-xs text-slate-500">Kraken Slayer → Phantom Dancer → Infinity Edge</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm font-bold text-green-600">53.8% WR</div>
+                                        <div class="text-xs text-slate-400">AI Score: 9.6/10</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tier S -->
+                        <div class="space-y-4 mt-6">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-1 bg-amber-500 text-white font-black text-sm rounded shadow">S TIER</span>
+                                <span class="text-xs text-slate-500">Veľmi silné voľby pre solo queue</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl flex items-center justify-between hover:border-blue-500 transition-all cursor-pointer" onclick="openBuildDetail('Darius - Bruiser Top')">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-red-100 border-2 border-red-400 rounded-lg flex items-center justify-center font-bold text-red-700 text-lg">Dr</div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900">Darius (Top Lane)</h4>
+                                            <p class="text-xs text-slate-500">Trinity Force → Sterak's Gage → Dead Man's</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm font-bold text-blue-600">51.9% WR</div>
+                                        <div class="text-xs text-slate-400">AI Score: 9.1/10</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl flex items-center justify-between hover:border-blue-500 transition-all cursor-pointer" onclick="openBuildDetail('Thresh - Engage Support')">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 bg-emerald-100 border-2 border-emerald-400 rounded-lg flex items-center justify-center font-bold text-emerald-700 text-lg">Th</div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900">Thresh (Support)</h4>
+                                            <p class="text-xs text-slate-500">Zeke's Convergence → Knight's Vow → Locket</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm font-bold text-blue-600">51.4% WR</div>
+                                        <div class="text-xs text-slate-400">AI Score: 8.9/10</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 3: TVORBA BUILDOV (AI OPTIMALIZÁCIA) -->
+                <div id="tab-creator" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="border-b border-slate-200 pb-4 mb-6">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-semibold px-2.5 py-1 rounded border border-orange-300">AI Engine v2.4</span>
+                            <h2 class="text-2xl font-bold text-slate-900 mt-2">Tvorba buildov & AI matematická optimalizácia</h2>
+                            <p class="text-slate-600 text-sm">Vyber šampióna, rolu a predmety. AI automaticky prepočíta štatistiky a navrhne najsilnejšiu kombináciu.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Ovládacie prvky tvorby -->
+                            <div class="lg:col-span-1 space-y-4 bg-slate-50 p-4 rounded-xl border-2 border-slate-300">
+                                <h3 class="font-bold text-sm text-slate-800 uppercase tracking-wider">Konfigurácia zostavy</h3>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Výber postavy:</label>
+                                    <select id="builder-champion" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                                        <option>Ahri (Mage)</option>
+                                        <option>Yasuo (Assassin)</option>
+                                        <option>Jinx (Marksman)</option>
+                                        <option>Malphite (Tank)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Výber role / linky:</label>
+                                    <select id="builder-role" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                                        <option>Mid Lane</option>
+                                        <option>Top Lane</option>
+                                        <option>Bot Lane (ADC)</option>
+                                        <option>Jungle</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Herný štýl /priorita:</label>
+                                    <select id="builder-style" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                                        <option>Maximum Burst Damage</option>
+                                        <option>Sustain & Safe Farm</option>
+                                        <option>Utility & Teamfight CC</option>
+                                    </select>
+                                </div>
+
+                                <div class="pt-2">
+                                    <button onclick="runAIOptimization()" class="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm rounded-lg border-2 border-orange-800 wireframe-btn flex items-center justify-center space-x-2">
+                                        <i class="fa-solid fa-microchip"></i>
+                                        <span>Spustiť AI optimalizáciu</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Výsledok AI optimalizácie -->
+                            <div class="lg:col-span-2 space-y-4">
+                                <div class="bg-slate-900 text-white p-5 rounded-xl border-2 border-slate-800 shadow-sm">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <h3 class="font-bold text-base text-blue-400"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i> AI Matematický Výsledok Buildov</h3>
+                                        <span id="ai-status-badge" class="bg-green-900 text-green-300 text-xs px-2.5 py-1 rounded border border-green-700">Optimalizované</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 mb-4">AI prešla 142 000 predchádzajúcich zápasov a prepočítala koeficienty poškodenia pre zvolenú konfiguráciu.</p>
+                                    
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-center">
+                                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                            <div class="text-xs text-slate-400">Odhadované DPS</div>
+                                            <div id="stat-dps" class="text-lg font-bold text-white mt-1">1,450</div>
+                                        </div>
+                                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                            <div class="text-xs text-slate-400">Efektívne HP</div>
+                                            <div id="stat-ehp" class="text-lg font-bold text-white mt-1">2,890</div>
+                                        </div>
+                                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                            <div class="text-xs text-slate-400">Mana Regen</div>
+                                            <div id="stat-mana" class="text-lg font-bold text-white mt-1">+180%</div>
+                                        </div>
+                                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                            <div class="text-xs text-slate-400">AI Index</div>
+                                            <div id="stat-index" class="text-lg font-bold text-orange-400 mt-1">9.8 / 10</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="border-t border-slate-800 pt-4">
+                                        <div class="text-xs font-semibold text-slate-400 mb-2">Navrhnutá postupnosť predmetov (Core Build):</div>
+                                        <div class="flex flex-wrap gap-2" id="ai-items-container">
+                                            <span class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-medium text-blue-300">1. Luden's Companion</span>
+                                            <span class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-medium text-blue-300">2. Sorcerer's Shoes</span>
+                                            <span class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-medium text-blue-300">3. Shadowflame</span>
+                                            <span class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-medium text-blue-300">4. Rabadon's Deathcap</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex space-x-3">
+                                    <button onclick="showToast('Build bol úspešne uložený do vášho profilu!')" class="flex-1 py-2.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm rounded-lg border-2 border-slate-300 wireframe-btn">
+                                        <i class="fa-solid fa-floppy-disk mr-2"></i> Uložiť build do profilu
+                                    </button>
+                                    <button onclick="showToast('Exporting build to clipboard (JSON/In-game format)...')" class="flex-1 py-2.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm rounded-lg border-2 border-slate-300 wireframe-btn">
+                                        <i class="fa-solid fa-file-export mr-2"></i> Exportovať build
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 4: CHAMPIONS / BOSSES -->
+                <div id="tab-champions" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-900">Databáza šampiónov (Bosses / Postavy)</h2>
+                                <p class="text-slate-600 text-sm">Prehľad všetkých postáv, ich rolí a optimálnych herných štýlov.</p>
+                            </div>
+                            <input type="text" placeholder="Filtrovať šampióna..." class="bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            <!-- Champion card -->
+                            <div onclick="openBuildDetail('Ahri')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-blue-100 border-2 border-blue-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-blue-700 text-xl">Ah</div>
+                                <div class="font-bold text-sm text-slate-900">Ahri</div>
+                                <div class="text-xs text-slate-500">Mid • Mage</div>
+                            </div>
+                            <div onclick="openBuildDetail('Yasuo')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-amber-100 border-2 border-amber-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-amber-700 text-xl">Ys</div>
+                                <div class="font-bold text-sm text-slate-900">Yasuo</div>
+                                <div class="text-xs text-slate-500">Mid/Top • Assassin</div>
+                            </div>
+                            <div onclick="openBuildDetail('Jinx')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-purple-100 border-2 border-purple-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-purple-700 text-xl">Jx</div>
+                                <div class="font-bold text-sm text-slate-900">Jinx</div>
+                                <div class="text-xs text-slate-500">Bot • Marksman</div>
+                            </div>
+                            <div onclick="openBuildDetail('Darius')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-red-100 border-2 border-red-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-red-700 text-xl">Dr</div>
+                                <div class="font-bold text-sm text-slate-900">Darius</div>
+                                <div class="text-xs text-slate-500">Top • Juggernaut</div>
+                            </div>
+                            <div onclick="openBuildDetail('Thresh')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-emerald-100 border-2 border-emerald-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-emerald-700 text-xl">Th</div>
+                                <div class="font-bold text-sm text-slate-900">Thresh</div>
+                                <div class="text-xs text-slate-500">Support • Tank</div>
+                            </div>
+                            <div onclick="openBuildDetail('Lee Sin')" class="bg-slate-50 border-2 border-slate-300 p-3 rounded-xl text-center hover:border-blue-600 cursor-pointer transition-all">
+                                <div class="w-16 h-16 bg-orange-100 border-2 border-orange-400 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-orange-700 text-xl">Ls</div>
+                                <div class="font-bold text-sm text-slate-900">Lee Sin</div>
+                                <div class="text-xs text-slate-500">Jungle • Fighter</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 5: WEAPONS / PREDMETY -->
+                <div id="tab-weapons" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-900">Weapons & Gear (Predmety)</h2>
+                                <p class="text-slate-600 text-sm">Kompletná databáza predmetov League of Legends s rozdelením na Mythic/Legendary.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl">
+                                <div class="font-bold text-sm text-blue-700 mb-2">AP / Mage Items</div>
+                                <ul class="space-y-2 text-xs text-slate-700">
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Luden's Companion</span><span class="font-bold">3200g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Shadowflame</span><span class="font-bold">3000g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Rabadon's Deathcap</span><span class="font-bold">3600g</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl">
+                                <div class="font-bold text-sm text-purple-700 mb-2">ADC / Attack Damage Items</div>
+                                <ul class="space-y-2 text-xs text-slate-700">
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Kraken Slayer</span><span class="font-bold">3100g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Phantom Dancer</span><span class="font-bold">2600g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Infinity Edge</span><span class="font-bold">3400g</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-slate-50 border-2 border-slate-300 p-4 rounded-xl">
+                                <div class="font-bold text-sm text-red-700 mb-2">Tank / Bruiser Items</div>
+                                <ul class="space-y-2 text-xs text-slate-700">
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Trinity Force</span><span class="font-bold">3333g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Sterak's Gage</span><span class="font-bold">3200g</span></li>
+                                    <li class="p-2 bg-white rounded border border-slate-200 flex justify-between"><span>Dead Man's Plate</span><span class="font-bold">2900g</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 6: POROVNANIE BUILDOV -->
+                <div id="tab-comparison" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="border-b border-slate-200 pb-4 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900">Porovnanie buildov a štatistík</h2>
+                            <p class="text-slate-600 text-sm">Porovnaj dva rôzne buildy vedľa seba a zisti výhody/nevýhody.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Build A -->
+                            <div class="bg-slate-50 border-2 border-slate-300 p-5 rounded-xl">
+                                <div class="font-bold text-blue-700 mb-2 text-base">Build A: Ahri Burst Optimal</div>
+                                <p class="text-xs text-slate-500 mb-4">Zamerané na okamžité zneškodnenie nepriateľského carry.</p>
+                                <ul class="space-y-2 text-xs mb-4">
+                                    <li class="flex justify-between py-1 border-b border-slate-200"><span>Poškodenie (Burst):</span><span class="font-bold text-green-600">Vysoké (9.8/10)</span></li>
+                                    <li class="flex justify-between py-1 border-b border-slate-200"><span>Prežitie (EHP):</span><span class="font-bold text-slate-700">Stredné</span></li>
+                                    <li class="flex justify-between py-1"><span>Cena celkom:</span><span class="font-bold text-slate-900">12,800g</span></li>
+                                </ul>
+                            </div>
+
+                            <!-- Build B -->
+                            <div class="bg-slate-50 border-2 border-slate-300 p-5 rounded-xl">
+                                <div class="font-bold text-orange-700 mb-2 text-base">Build B: Ahri Utility Sustain</div>
+                                <p class="text-xs text-slate-500 mb-4">Zamerané na prežitie v teamfightoch a skracovanie cooldownov.</p>
+                                <ul class="space-y-2 text-xs mb-4">
+                                    <li class="flex justify-between py-1 border-b border-slate-200"><span>Poškodenie (Burst):</span><span class="font-bold text-slate-700">Stredné (7.5/10)</span></li>
+                                    <li class="flex justify-between py-1 border-b border-slate-200"><span>Prežitie (EHP):</span><span class="font-bold text-green-600">Vysoké</span></li>
+                                    <li class="flex justify-between py-1"><span>Cena celkom:</span><span class="font-bold text-slate-900">12,100g</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 7: DATABÁZA & MECHANIKY -->
+                <div id="tab-database" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="border-b border-slate-200 pb-4 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900">Databáza herných mechaník</h2>
+                            <p class="text-slate-600 text-sm">Oficiálne dáta o štatistikách, mechanikách a interakciách v LoL.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="p-4 bg-slate-50 border-2 border-slate-300 rounded-xl">
+                                <i class="fa-solid fa-chart-line text-blue-600 text-xl mb-2"></i>
+                                <h4 class="font-bold text-slate-900">Štatistiky</h4>
+                                <p class="text-xs text-slate-600 mt-1">Prehľad koeficientov AP/AD a penetrácie.</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 border-2 border-slate-300 rounded-xl">
+                                <i class="fa-solid fa-users text-blue-600 text-xl mb-2"></i>
+                                <h4 class="font-bold text-slate-900">Postavy</h4>
+                                <p class="text-xs text-slate-600 mt-1">Základné hodnoty zdravia a mana poolov.</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 border-2 border-slate-300 rounded-xl">
+                                <i class="fa-solid fa-shield-cat text-blue-600 text-xl mb-2"></i>
+                                <h4 class="font-bold text-slate-900">Predmety</h4>
+                                <p class="text-xs text-slate-600 mt-1">Recepty a komponenty pre všetky itemy.</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 border-2 border-slate-300 rounded-xl">
+                                <i class="fa-solid fa-book-bookmark text-blue-600 text-xl mb-2"></i>
+                                <h4 class="font-bold text-slate-900">Herné mechaniky</h4>
+                                <p class="text-xs text-slate-600 mt-1">Pravidlá pre buffy, drakov a Baron Nashor.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZÁLOŽKA 8: PROFIL & HISTÓRIA -->
+                <div id="tab-profile" class="space-y-6 tab-content hidden">
+                    <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm">
+                        <div class="border-b border-slate-200 pb-4 mb-6 flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-900">Profil používateľa & História</h2>
+                                <p class="text-slate-600 text-sm">Správa účtu, nastavenie preferencií a história aktivít.</p>
+                            </div>
+                            <button onclick="showToast('Zmeny boli uložené!')" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg wireframe-btn">Uložiť zmeny</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-slate-800 text-sm">Nastavenia preferencií</h3>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Herný región:</label>
+                                    <select class="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                        <option>Europe West (EUW)</option>
+                                        <option>Europe Nordic & East (EUNE)</option>
+                                        <option>North America (NA)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Preferovaná primárna role:</label>
+                                    <select class="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                        <option>Mid Lane</option>
+                                        <option>Top Lane</option>
+                                        <option>Bot Lane</option>
+                                        <option>Jungle</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-slate-800 text-sm">História použitých buildov</h3>
+                                <div class="space-y-2 text-xs">
+                                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex justify-between items-center">
+                                        <span>Ahri Mid - AI Burst Build</span>
+                                        <span class="text-slate-400">Pred 2 hodinami</span>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex justify-between items-center">
+                                        <span>Jinx Bot Lane Hypercarry</span>
+                                        <span class="text-slate-400">Včera</span>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex justify-between items-center">
+                                        <span>Darius Top Lane Bruiser</span>
+                                        <span class="text-slate-400">Pred 3 dňami</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL OKNO: Prihlásenie (Auth) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-900 rounded-xl p-6 max-w-md w-full shadow-2xl wireframe-box">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-3">
+                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-right-to-bracket text-blue-600 mr-2"></i> Prihlásenie / Registrácia</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Emailová adresa:</label>
+                    <input type="email5" placeholder="summoner@maximas.guide" class="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Heslo:</label>
+                    <input type="password" placeholder="••••••••" class="w-full bg-slate-50 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <button onclick="closeModals(); showToast('Úspešne prihlásený do systému ako Guest_Summoner');" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg border-2 border-blue-800 wireframe-btn">
+                    Prihlásiť sa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL OKNO: Donate / Podpora -->
+    <div id="donate-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-900 rounded-xl p-6 max-w-md w-full shadow-2xl wireframe-box">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-3">
+                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-mug-hot text-orange-600 mr-2"></i> Podporte vývoj Maximas Guide</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">Pomôžte nám udržiavať AI servery a aktualizácie pre každý nový LoL patch.</p>
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <button onclick="showToast('Ďakujeme za dar 3€!')" class="py-2 bg-slate-50 hover:bg-slate-100 border-2 border-slate-300 font-bold text-sm rounded-lg">3 €</button>
+                <button onclick="showToast('Ďakujeme za dar 5€!')" class="py-2 bg-slate-50 hover:bg-slate-100 border-2 border-slate-300 font-bold text-sm rounded-lg">5 €</button>
+                <button onclick="showToast('Ďakujeme za dar 10€!')" class="py-2 bg-slate-50 hover:bg-slate-100 border-2 border-slate-300 font-bold text-sm rounded-lg">10 €</button>
+            </div>
+            <button onclick="closeModals()" class="w-full py-2 bg-slate-900 text-white font-semibold text-sm rounded-lg">Zavrieť</button>
+        </div>
+    </div>
+
+    <!-- MODAL OKNO: Interaktívny asistent pre nováčikov -->
+    <div id="assistant-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-900 rounded-xl p-6 max-w-lg w-full shadow-2xl wireframe-box">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-200 pb-3">
+                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-bolt text-yellow-500 mr-2"></i> AI Asistent pre nováčikov</h3>
+                <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+            </div>
+            <div class="space-y-4 text-sm">
+                <p class="text-slate-600">Odpovedzte na rýchlu otázku: Aký herný štýl preferujete?</p>
+                <div class="space-y-2">
+                    <button onclick="closeModals(); showToast('AI odporúča: Ahri (Bezpečný poke a burst damage)'); switchTab('creator');" class="w-full text-left p-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg font-medium transition-colors">
+                        A) Chcem rýchlo likvidovať nepriateľov z diaľky (Mage / Burst)
+                    </button>
+                    <button onclick="closeModals(); showToast('AI odporúča: Darius (Silný bojovník zblízka)'); switchTab('creator');" class="w-full text-left p-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg font-medium transition-colors">
+                        B) Chcem stáť v prvej línii a vydržať veľa útokov (Tank / Bruiser)
+                    </button>
+                    <button onclick="closeModals(); showToast('AI odporúča: Jinx (Vysoké poškodenie v neskorej hre)'); switchTab('creator');" class="w-full text-left p-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg font-medium transition-colors">
+                        C) Chcem postupne rásť a ničiť nepriateľov v neskorej hre (Carry)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript logika pre interaktivitu wireframu -->
+    <script>
+        // Funkcia na prepínanie záložiek
+        function switchTab(tabId) {
+            // Skryť všetky záložky
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(t => t.classList.add('hidden'));
+
+            // Zobraziť vybranú záložku
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Aktualizovať aktívny stav v sidebare
+            const navButtons = document.querySelectorAll('aside nav button');
+            navButtons.forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+            }
+        }
+
+        // Notifikačný box (náhrada alertu)
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            msg.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Modálne okná
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function openDonateModal() {
+            document.getElementById('donate-modal').classList.remove('hidden');
+        }
+
+        function openAssistantModal() {
+            document.getElementById('assistant-modal').classList.remove('hidden');
+        }
+
+        function closeModals() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('donate-modal').classList.add('hidden');
+            document.getElementById('assistant-modal').classList.add('hidden');
+        }
+
+        // Detail buildu alebo šampióna
+        function openBuildDetail(name) {
+            showToast('Načítavam detail a AI analýzu pre: ' + name);
+            switchTab('creator');
+        }
+
+        // Simulácia AI optimalizácie
+        function runAIOptimization() {
+            showToast('AI prepočítava matematické koeficienty predmetov...');
+            const champ = document.getElementById('builder-champion').value;
+            
+            // Dynamická zmena štatistík pre efekt
+            if(champ.includes('Yasuo')) {
+                document.getElementById('stat-dps').textContent = '1,890';
+                document.getElementById('stat-ehp').textContent = '2,400';
+                document.getElementById('stat-index').textContent = '9.9 / 10';
+            } else if(champ.includes('Jinx')) {
+                document.getElementById('stat-dps').textContent = '2,150';
+                document.getElementById('stat-ehp').textContent = '2,100';
+                document.getElementById('stat-index').textContent = '9.7 / 10';
+            } else {
+                document.getElementById('stat-dps').textContent = '1,450';
+                document.getElementById('stat-ehp').textContent = '2,890';
+                document.getElementById('stat-index').textContent = '9.8 / 10';
+            }
+        }
+
+        function handleSearch(val) {
+            if(val.length > 2) {
+                // Lokálna ukážka vyhľadávania
+            }
+        }
+    </script>
+</body>
+</html>
