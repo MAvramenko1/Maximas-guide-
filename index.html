@@ -135,16 +135,6 @@
 
             <!-- 2. HORNÝ PANEL - Podľa IMG_3291 -->
             <header class="bg-white border-b-2 border-slate-200 px-6 py-3 flex items-center justify-between shrink-0 shadow-sm">
-                <!-- Vyhľadávací bar -->
-                <div class="flex items-center space-x-3 flex-1 max-w-xl">
-                    <div class="relative w-full">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </span>
-                        <input type="text" id="global-search" placeholder="Hľadať šampióna, predmet, build alebo schopnosť..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border-2 border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-600 transition-colors" oninput="handleSearch(this.value)">
-                    </div>
-                </div>
-
                 <!-- Užívateľské ikony, prihlásenie a donate -->
                 <div class="flex items-center space-x-4">
                     <button onclick="showToast('Otváram systémové nastavenia a preferencie...')" class="p-2 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors" title="Nastavenia">
@@ -170,6 +160,16 @@
 
                 <!-- ZÁLOŽKA 1: DASHBOARD / ÚVOD -->
                 <div id="tab-dashboard" class="space-y-6 tab-content">
+                    <section class="min-h-[calc(100vh-7rem)] flex flex-col items-center justify-center text-center">
+                        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 mb-8">Maximas Guide</h1>
+                        <div class="relative w-full max-w-2xl">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-5 text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                            </span>
+                            <input type="text" id="global-search" aria-label="Vyhľadávanie" placeholder="Hľadať šampióna, predmet, build alebo schopnosť..." class="w-full pl-14 pr-5 py-5 bg-white border-2 border-slate-300 rounded-xl text-base shadow-lg focus:outline-none focus:border-blue-600 transition-colors" oninput="handleSearch(this.value)">
+                        </div>
+                    </section>
+
                     <!-- Vitajte banner -->
                     <div class="bg-white border-2 border-slate-300 p-6 rounded-xl shadow-sm wireframe-box">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
